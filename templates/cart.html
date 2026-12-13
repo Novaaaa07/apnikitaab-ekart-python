@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-heading reveal visible">
+  <span class="small-label">Your Order</span>
+  <h2>Shopping Cart</h2>
+</div>
+
+{% if books %}
+  <div class="panel" style="max-width: 780px;">
+    {% for book in books %}
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border-color); flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          {% if book['cover_url'] %}
+            <img src="{{ book['cover_url'] }}" alt="{{ book['title'] }}" style="width: 48px; height: 68px; object-fit: cover;" />
+          {% endif %}
+          <div>
+            <div class="card-cat-tag">{{ book['category'] }}</div>
+            <strong class="serif" style="font-size: 17px;">{{ book['title'] }}</strong>
+            <div class="book-author" style="margin-bottom: 0;">By {{ book['author'] }}</div>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <strong style="font-size: 16px;">&#8377;{{ book['price'] }}</strong>
+          <form action="/cart/remove/{{ book['id'] }}" method="post">
+            <button type="submit" class="btn-booksaw" style="padding: 6px 12px;">Remove</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 22px; flex-wrap: wrap; gap: 14px;">
+      <div style="font-size: 20px;">
+        Subtotal: <strong style="color: var(--accent-dark);">&#8377;{{ total }}</strong>
+        <small style="display:block; font-size:12px; color:var(--body-text);">Promo codes &amp; 5% GST calculated at Billing</small>
+      </div>
+      <a href="/billing" class="btn-booksaw btn-solid">Proceed to Billing &amp; UPI Payment &rarr;</a>
+    </div>
+  </div>
+{% else %}
+  <div style="text-align: center; padding: 30px 0;">
+    <p style="margin-bottom: 16px; color: var(--body-text);">Your cart is currently empty.</p>
+    <a href="/" class="btn-booksaw btn-solid">Browse Bookstore</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-heading reveal visible">
+  <span class="small-label">Library Admin Tool</span>
+  <h2>Upload Full E-Book (PDF / TXT / HTML)</h2>
+</div>
+
+<div class="panel" style="max-width: 540px;">
+  <form action="/upload" method="post" enctype="multipart/form-data">
+    <div class="form-group">
+      <label for="u-title">Book Title</label>
+      <input id="u-title" type="text" name="title" required placeholder="e.g. MCA DBMS Complete Notes" />
+    </div>
+    <div class="form-group">
+      <label for="u-author">Author / Publisher</label>
+      <input id="u-author" type="text" name="author" required placeholder="e.g. Priyanshu Shukla" />
+    </div>
+    <div class="form-group">
+      <label for="u-cat">Category</label>
+      <select id="u-cat" name="category">
+        {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="u-price">Price (&#8377;, put 0 for Free)</label>
+      <input id="u-price" type="number" name="price" min="0" value="0" required />
+    </div>
+    <div class="form-group">
+      <label for="u-cover">Cover Image URL (Optional)</label>
+      <input id="u-cover" type="url" name="cover_url" placeholder="https://..." />
+    </div>
+    <div class="form-group">
+      <label for="u-desc">Short Description</label>
+      <input id="u-desc" type="text" name="description" placeholder="Brief summary of contents" />
+    </div>
+    <div class="form-group">
+      <label for="u-file">Select E-Book File (.pdf, .txt, .html)</label>
+      <input id="u-file" type="file" name="ebook_file" accept=".pdf,.txt,.html" required />
+    </div>
+
+    <button type="submit" class="btn-booksaw btn-solid" style="width: 100%;">
+      Upload Book to Store
+    </button>
+  </form>
+</div>
+{% endblock %}

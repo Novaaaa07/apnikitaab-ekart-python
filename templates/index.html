@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if active_section != 'all' %}
+  <div style="margin-bottom: 18px;" class="section-enter">
+    <a href="/" style="color: var(--accent-dark); font-weight: 700; font-size: 13px;">
+      &larr; Back to Full Home
+    </a>
+  </div>
+{% endif %}
+
+{% if active_section == 'all' %}
+<section class="booksaw-hero reveal visible">
+  <div>
+    <div class="hero-eyebrow">120+ Books &bull; Free Open Editions &bull; Live Newsstand</div>
+    <h1>Books, Mythology, Novels, Kids &amp; Indian Newspapers.</h1>
+    <p>
+      Explore curated textbooks for UPSC, SSC, MCA, B.Tech, LLB &amp; MBA, spiritual &amp; mythology classics,
+      Hindi &amp; English novels, kids picture books, magazines, and live Indian newspapers in 8 languages.
+    </p>
+    <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+      <a href="/?section=catalog" class="btn-booksaw btn-solid">Explore {{ stats['total_books'] }} Books</a>
+      <a href="/?section=kids" class="btn-booksaw">Kids Corner</a>
+      <a href="/?section=newspapers" class="btn-booksaw">Indian Newspapers</a>
+    </div>
+  </div>
+
+  {% if books %}
+    {% set hero_book = books[0] %}
+    <div class="hero-cover-stage">
+      <div class="hero-book-frame">
+        {% if hero_book['cover_url'] %}
+          <img src="{{ hero_book['cover_url'] }}" alt="{{ hero_book['title'] }}" />
+        {% else %}
+          <div class="book-fallback-cover hero-fallback">
+            <span style="font-size:10px; opacity:.8;">{{ hero_book['category'] }}</span>
+            <strong class="serif">{{ hero_book['title'] }}</strong>
+            <span style="font-size:10px; opacity:.8;">{{ hero_book['author'] }}</span>
+          </div>
+        {% endif %}
+        <div class="card-cat-tag">{{ hero_book['category'] }}</div>
+        <div class="card-title">{{ hero_book['title'] }}</div>
+        <div class="book-author">By {{ hero_book['author'] }}</div>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if active_section in ('all', 'catalog') %}
+<!-- Main Filterable Catalog -->
+<div id="catalog" class="section-heading {{ 'section-enter' if active_section == 'catalog' else 'reveal' }}">
+  <span class="small-label">{{ total_matching }} Titles Available in Selected View</span>
+  <h2>{{ active_category if active_category != 'All' else 'Featured Books & Open Editions' }}</h2>
+</div>
+
+<div class="filter-bar {{ 'section-enter' if active_section == 'catalog' else 'reveal' }}">
+  {% for cat in categories %}
+    <a
+      href="/?section=catalog&category={{ cat | urlencode }}{% if query %}&q={{ query | urlencode }}{% endif %}"
+      class="cat-pill {% if active_category == cat %}active{% endif %}"
+    >
+      {{ cat }}
+    </a>
+  {% endfor %}
+</div>
+
+{% if books %}
+  <div class="book-grid {{ 'section-enter' if active_section == 'catalog' else 'reveal' }}">
+    {% for book in books %}
+      <article class="book-card">
+        <div class="book-cover-box">
+          {% if book['cover_url'] %}
+            <img src="{{ book['cover_url'] }}" alt="{{ book['title'] }}" />
+          {% else %}
+            <div class="book-fallback-cover">
+              <span style="font-size:10px; text-transform:uppercase; opacity:.85;">{{ book['category'] }}</span>
+              <strong class="serif" style="font-size:15px;">{{ book['title'] }}</strong>
+              <span style="font-size:10px; opacity:.85;">{{ book['author'] }}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card-cat-tag">{{ book['category'] }}</div>
+        <h3 class="card-title">{{ book['title'] }}</h3>
+        <div class="book-author">{{ book['author'] }}</div>
+
+        {% if book['price'] == 0 %}
+          <div class="price" style="color: #15803d;">FREE OPEN EDITION</div>
+          <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+            {% if book['free_url'] %}
+              <a href="{{ book['free_url'] }}" target="_blank" rel="noreferrer" class="btn-booksaw btn-solid">Read Online</a>
+            {% endif %}
+            <a href="/free-download/{{ book['id'] }}" class="btn-booksaw">Download</a>
+          </div>
+        {% else %}
+          <div class="price">&#8377;{{ book['price'] }}</div>
+          <form action="/cart/add/{{ book['id'] }}" method="post">
+            <button type="submit" class="btn-booksaw">Add to Cart</button>
+          </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+
+  {% if has_more %}
+    <div style="text-align: center; margin-top: 32px;">
+      <a href="/?section=catalog&show_all=1" class="btn-booksaw btn-solid">
+        View All {{ total_matching }} Books &rarr;
+      </a>
+    </div>
+  {% endif %}
+{% else %}
+  <p style="text-align:center;">
+    No local books matched. <a href="/discover?q={{ query | urlencode }}" style="color:var(--accent-dark); font-weight:700;">Search Open Library online instead &rarr;</a>
+  </p>
+{% endif %}
+{% endif %}
+
+{% if active_section in ('all', 'kids') %}
+<!-- Dedicated Kids Corner Section -->
+<section id="kids" class="{{ 'section-enter' if active_section == 'kids' else 'showcase-section reveal' }}">
+  <div class="kids-banner">
+    <span class="kids-badge">Picture Books &bull; Kids Fiction &bull; Bedtime Moral Stories</span>
+    <h2 class="serif" style="font-size: 32px; margin-bottom: 8px;">Kids Corner (Free &amp; Paid)</h2>
+    <p style="color: var(--body-text); max-width: 640px; margin: 0 auto 12px auto;">
+      Illustrated picture books, fantasy fiction, and classic bedtime fables curated for young readers.
+    </p>
+    {% if active_section == 'all' %}
+      <a href="/?section=kids" class="btn-booksaw">Open Dedicated Kids Corner &rarr;</a>
+    {% endif %}
+  </div>
+
+  {% set shown_kids = kids_books if active_section == 'kids' else kids_books[:8] %}
+  <div class="book-grid">
+    {% for book in shown_kids %}
+      <article class="book-card">
+        <div class="book-cover-box">
+          {% if book['cover_url'] %}
+            <img src="{{ book['cover_url'] }}" alt="{{ book['title'] }}" />
+          {% else %}
+            <div class="book-fallback-cover">
+              <span style="font-size:10px; text-transform:uppercase; opacity:.85;">Kids Edition</span>
+              <strong class="serif" style="font-size:15px;">{{ book['title'] }}</strong>
+              <span style="font-size:10px; opacity:.85;">{{ book['author'] }}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card-cat-tag">{{ 'Free Kids Read' if book['price'] == 0 else 'Kids Edition' }}</div>
+        <h3 class="card-title">{{ book['title'] }}</h3>
+        <div class="book-author">{{ book['author'] }}</div>
+
+        {% if book['price'] == 0 %}
+          <div class="price" style="color: #15803d;">FREE FOR KIDS</div>
+          <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+            {% if book['free_url'] %}
+              <a href="{{ book['free_url'] }}" target="_blank" rel="noreferrer" class="btn-booksaw btn-solid">Read Free</a>
+            {% endif %}
+            <a href="/free-download/{{ book['id'] }}" class="btn-booksaw">Download</a>
+          </div>
+        {% else %}
+          <div class="price">&#8377;{{ book['price'] }}</div>
+          <form action="/cart/add/{{ book['id'] }}" method="post">
+            <button type="submit" class="btn-booksaw">Add to Cart</button>
+          </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if active_section in ('all', 'magazines') %}
+<!-- Dedicated Magazines Section -->
+<section id="magazines" class="{{ 'section-enter' if active_section == 'magazines' else 'showcase-section reveal' }}">
+  <div class="section-heading">
+    <span class="small-label">Monthly Digests &amp; Periodicals</span>
+    <h2>Magazines &amp; Journals</h2>
+  </div>
+
+  <div class="book-grid">
+    {% for book in magazine_books %}
+      <article class="book-card">
+        <div class="book-cover-box">
+          {% if book['cover_url'] %}
+            <img src="{{ book['cover_url'] }}" alt="{{ book['title'] }}" />
+          {% else %}
+            <div class="book-fallback-cover">
+              <span style="font-size:10px; text-transform:uppercase; opacity:.85;">Magazine</span>
+              <strong class="serif" style="font-size:15px;">{{ book['title'] }}</strong>
+              <span style="font-size:10px; opacity:.85;">{{ book['author'] }}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card-cat-tag">Magazine</div>
+        <h3 class="card-title">{{ book['title'] }}</h3>
+        <div class="book-author">{{ book['author'] }}</div>
+
+        {% if book['price'] == 0 %}
+          <div class="price" style="color: #15803d;">FREE ISSUE</div>
+          <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+            {% if book['free_url'] %}
+              <a href="{{ book['free_url'] }}" target="_blank" rel="noreferrer" class="btn-booksaw btn-solid">Read Issue</a>
+            {% endif %}
+            <a href="/free-download/{{ book['id'] }}" class="btn-booksaw">Download</a>
+          </div>
+        {% else %}
+          <div class="price">&#8377;{{ book['price'] }}</div>
+          <form action="/cart/add/{{ book['id'] }}" method="post">
+            <button type="submit" class="btn-booksaw">Add to Cart</button>
+          </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if active_section in ('all', 'newspapers') %}
+<!-- Dedicated Indian Daily Newspapers Section -->
+<section id="newspapers" class="{{ 'section-enter' if active_section == 'newspapers' else 'showcase-section reveal' }}">
+  <div class="section-heading">
+    <span class="small-label">Live Indian Newsstand &bull; {{ today_date }}</span>
+    <h2>Daily Newspapers (English, Hindi &amp; Regional)</h2>
+  </div>
+
+  <h3 class="serif" style="font-size: 22px; margin-bottom: 14px;">English National Editions</h3>
+  <div class="newspaper-grid" style="margin-bottom: 32px;">
+    {% for paper in english_papers %}
+      <article class="newspaper-card">
+        <div>
+          <div class="card-cat-tag">{{ paper['lang'] }} Daily</div>
+          <h4 class="card-title" style="font-size: 20px;">{{ paper['name'] }}</h4>
+          <p class="book-author">{{ paper['tagline'] }}</p>
+        </div>
+        <a href="/newspaper/{{ paper['slug'] }}" class="btn-booksaw btn-solid">Read Live Headlines</a>
+      </article>
+    {% endfor %}
+  </div>
+
+  <h3 class="serif" style="font-size: 22px; margin-bottom: 14px;">हिन्दी समाचार पत्र (Hindi Editions)</h3>
+  <div class="newspaper-grid" style="margin-bottom: 36px;">
+    {% for paper in hindi_papers %}
+      <article class="newspaper-card">
+        <div>
+          <div class="card-cat-tag">{{ paper['lang'] }} Daily</div>
+          <h4 class="card-title" style="font-size: 20px;">{{ paper['name'] }}</h4>
+          <p class="book-author">{{ paper['tagline'] }}</p>
+        </div>
+        <a href="/newspaper/{{ paper['slug'] }}" class="btn-booksaw btn-solid">ताज़ा खबरें पढ़ें</a>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div style="background: var(--card-surface); border: 1px solid var(--border-color); padding: 24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:20px;">
+      <div>
+        <div class="card-cat-tag">Regional Press of India</div>
+        <h3 class="serif" style="font-size: 22px;">Regional Language Newspapers</h3>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label for="regionSelect" style="font-size:13px; font-weight:700;">Select Region / Language:</label>
+        <select id="regionSelect" style="padding:9px 14px; border:1px solid var(--dark-color); background:#fff; font-size:14px; font-weight:600;">
+          {% for reg in regional_regions %}
+            <option value="{{ reg['key'] }}">{{ reg['label'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    {% for reg in regional_regions %}
+      <div
+        class="newspaper-grid regional-group"
+        data-region="{{ reg['key'] }}"
+        {% if not loop.first %}style="display:none;"{% endif %}
+      >
+        {% for paper in reg['papers'] %}
+          <article class="newspaper-card">
+            <div>
+              <div class="card-cat-tag">{{ paper['lang'] }} Edition</div>
+              <h4 class="card-title" style="font-size: 20px;">{{ paper['name'] }}</h4>
+              <p class="book-author">{{ paper['tagline'] }}</p>
+            </div>
+            <a href="/newspaper/{{ paper['slug'] }}" class="btn-booksaw btn-solid">Read Regional Headlines</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if active_section in ('all', 'about') %}
+<!-- About Website Section -->
+<section id="about" class="{{ 'section-enter' if active_section == 'about' else 'showcase-section reveal' }}">
+  <div class="about-section">
+    <div>
+      <div class="hero-eyebrow">About ApniKitaab (E-Kart)</div>
+      <h2 class="serif" style="font-size: 32px; margin-bottom: 14px;">India's All-in-One Digital Library &amp; Bookstore.</h2>
+      <p style="color: var(--body-text); margin-bottom: 14px;">
+        <strong>ApniKitaab</strong> brings together every type of reader on a single platform — competitive exam aspirants
+        (<strong>UPSC, UPPSC, SSC, Railway</strong>), university scholars (<strong>MCA, B.Tech, BA, B.Sc, LLB, MA, MBA</strong>),
+        seekers of <strong>Spiritual &amp; Indian Mythology</strong> classics, lovers of <strong>Hindi &amp; English Novels</strong>,
+        young learners in our <strong>Kids Corner</strong>, and daily <strong>English, Hindi &amp; Regional Newspaper</strong> readers.
+      </p>
+      <p style="color: var(--body-text); margin-bottom: 20px;">
+        Orders include itemized GST billing, instant <strong>UPI QR payment verification</strong>, printable invoices,
+        and lifetime access inside your personal digital library.
+      </p>
+      <a href="/discover" class="btn-booksaw btn-solid">Discover More Books Online</a>
+    </div>
+
+    <div class="about-stats">
+      <div class="stat-box">
+        <strong>{{ stats['total_books'] }}+</strong>
+        <span>Curated Books</span>
+      </div>
+      <div class="stat-box">
+        <strong>{{ stats['free_books'] }}</strong>
+        <span>Free Open Editions</span>
+      </div>
+      <div class="stat-box">
+        <strong>{{ stats['categories_count'] }}</strong>
+        <span>Book Categories</span>
+      </div>
+      <div class="stat-box">
+        <strong>8</strong>
+        <span>News Languages</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if active_section == 'all' %}
+<section class="quote-section reveal">
+  <span class="hero-eyebrow">Quote of the Day</span>
+  <blockquote>“The more that you read, the more things you will know. The more that you learn, the more places you'll go.”</blockquote>
+  <span class="book-author">&mdash; Dr. Seuss</span>
+</section>
+{% endif %}
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const select = document.getElementById("regionSelect");
+    const groups = document.querySelectorAll(".regional-group");
+    if (!select) return;
+    select.addEventListener("change", () => {
+      groups.forEach((grp) => {
+        grp.style.display = grp.dataset.region === select.value ? "grid" : "none";
+      });
+    });
+  });
+</script>
+{% endblock %}

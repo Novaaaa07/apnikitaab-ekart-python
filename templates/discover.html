@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-heading">
+  <span class="small-label">Live Open Library Integration</span>
+  <h2>Discover &amp; Add Books From Internet</h2>
+</div>
+
+<form action="/discover" method="get" style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:32px;">
+  <input
+    type="text"
+    name="q"
+    value="{{ query }}"
+    placeholder="Search UPSC, SSC, Railway, LLB, MBA, BA, B.Sc, MCA, Current Affairs..."
+    style="padding:10px 14px; min-width:280px; border:1px solid var(--border-color); background:#fff;"
+  />
+  <select name="category" style="padding:10px 14px; border:1px solid var(--border-color); background:#fff;">
+    {% for cat in categories %}
+      <option value="{{ cat }}" {% if target_category == cat %}selected{% endif %}>Tag as: {{ cat }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn-booksaw btn-solid">Search Internet</button>
+</form>
+
+{% if online_books %}
+  <div class="book-grid">
+    {% for b in online_books %}
+      <article class="book-card">
+        <div class="book-cover-box">
+          {% if b['cover_url'] %}
+            <img src="{{ b['cover_url'] }}" alt="{{ b['title'] }}" />
+          {% else %}
+            <div class="book-fallback-cover" style="background: linear-gradient(135deg, #5b4636, #2f241c);">
+              <span style="font-size:10px; opacity:.85;">{{ b['category'] }}</span>
+              <strong class="serif" style="font-size:15px;">{{ b['title'] }}</strong>
+              <span style="font-size:10px; opacity:.85;">{{ b['author'] }}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card-cat-tag">{{ b['category'] }}</div>
+        <h3 class="card-title">{{ b['title'] }}</h3>
+        <div class="book-author">{{ b['author'] }} {% if b['year'] %}({{ b['year'] }}){% endif %}</div>
+
+        <form action="/import-book" method="post">
+          <input type="hidden" name="title" value="{{ b['title'] }}" />
+          <input type="hidden" name="author" value="{{ b['author'] }}" />
+          <input type="hidden" name="category" value="{{ b['category'] }}" />
+          <input type="hidden" name="cover_url" value="{{ b['cover_url'] }}" />
+          <input type="hidden" name="free_url" value="{{ b['free_url'] }}" />
+          <input type="hidden" name="price" value="{{ 0 if b['free_url'] else 299 }}" />
+          <button type="submit" class="btn-booksaw">
+            {% if b['free_url'] %}+ Add Free E-Book{% else %}+ Add to Store (&#8377;299){% endif %}
+          </button>
+        </form>
+      </article>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

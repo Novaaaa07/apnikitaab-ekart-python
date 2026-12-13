@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ApniKitaab (E-Kart) — Books, Kids, Magazines &amp; Daily News</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Prata&family=Raleway:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="top-strip">
+    <span class="top-strip-info">UPSC &bull; SSC &bull; MCA &bull; B.Tech &bull; Novels &bull; Kids &bull; Magazines &bull; Daily News</span>
+    <div class="top-actions">
+      {% if session.get('user_name') %}
+        <span>Welcome, <strong>{{ session.get('user_name') }}</strong></span>
+        <a href="/logout">Logout</a>
+      {% else %}
+        <a href="/login">Account / Sign In</a>
+      {% endif %}
+      <a href="/cart"><strong>Cart ({{ session.get('cart', [])|length }})</strong></a>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="nav-brand-row">
+      <a href="/" class="brand serif">Apni<span>Kitaab</span></a>
+      <button
+        type="button"
+        id="menuToggle"
+        class="menu-toggle"
+        aria-label="Toggle Navigation"
+        aria-expanded="false"
+      >
+        &#9776; Menu
+      </button>
+    </div>
+
+    <nav id="mainNav" class="nav-links">
+      <a href="/" class="{% if active_section == 'all' %}active{% endif %}">Home</a>
+      <a href="/?section=catalog" class="{% if active_section == 'catalog' %}active{% endif %}">Catalog</a>
+      <a href="/?section=kids" class="{% if active_section == 'kids' %}active{% endif %}">Kids</a>
+      <a href="/?section=magazines" class="{% if active_section == 'magazines' %}active{% endif %}">Magazines</a>
+      <a href="/?section=newspapers" class="{% if active_section == 'newspapers' %}active{% endif %}">Newspapers</a>
+      <a href="/discover">Discover Online</a>
+      <a href="/upload">Upload Book</a>
+      <a href="/?section=about" class="{% if active_section == 'about' %}active{% endif %}">About</a>
+      <a href="/my-books">My Library</a>
+    </nav>
+
+    <form action="/" method="get" class="search-box">
+      <input
+        type="text"
+        name="q"
+        value="{{ query or '' }}"
+        placeholder="Search title, author, exam..."
+      />
+      <button type="submit">Search</button>
+    </form>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="flash">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    ApniKitaab (E-Kart) &bull; Booksaw-Inspired Digital Bookstore &bull; Python, Flask, SQLite &amp; Open Library API
+  </footer>
+
+  <!-- Smooth Scroll Reveal & Mobile Menu Toggle -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const toggleBtn = document.getElementById("menuToggle");
+      const mainNav = document.getElementById("mainNav");
+      if (toggleBtn && mainNav) {
+        toggleBtn.addEventListener("click", () => {
+          const isOpen = mainNav.classList.toggle("open");
+          toggleBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+      }
+
+      const items = document.querySelectorAll(".reveal");
+      if (!("IntersectionObserver" in window)) {
+        items.forEach((el) => el.classList.add("visible"));
+        return;
+      }
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      items.forEach((el) => observer.observe(el));
+    });
+  </script>
+</body>
+</html>

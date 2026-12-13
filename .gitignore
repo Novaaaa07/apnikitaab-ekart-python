@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+apnikitaab.db
+.env
+ebooks/pg_*.txt

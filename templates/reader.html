@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--border-color);">
+  <div>
+    <span class="card-cat-tag">{{ book['category'] }}</span>
+    <h2 class="serif" style="font-size:28px;">{{ book['title'] }}</h2>
+    <span class="book-author">By {{ book['author'] }}</span>
+  </div>
+
+  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    {% if mode != 'pdf' %}
+      <button type="button" class="btn-booksaw" onclick="changeFont(-2)">A-</button>
+      <button type="button" class="btn-booksaw" onclick="changeFont(2)">A+</button>
+      <button type="button" class="btn-booksaw" onclick="setTheme('light')">Light</button>
+      <button type="button" class="btn-booksaw" onclick="setTheme('sepia')">Sepia</button>
+      <button type="button" class="btn-booksaw" onclick="setTheme('dark')">Dark</button>
+    {% endif %}
+    {% if book['free_url'] %}
+      <a href="{{ book['free_url'] }}" target="_blank" rel="noreferrer" class="btn-booksaw">External Full Edition</a>
+    {% endif %}
+    <a href="/download/{{ book['id'] }}" class="btn-booksaw btn-solid">Download File</a>
+    <a href="/my-books" class="btn-booksaw">Back</a>
+  </div>
+</div>
+
+{% if mode == 'pdf' %}
+  <div style="background:#fff; border:1px solid var(--border-color);">
+    <iframe
+      src="/raw-file/{{ book['id'] }}"
+      title="{{ book['title'] }}"
+      style="width:100%; height:82vh; border:none;"
+    ></iframe>
+  </div>
+{% elif mode == 'text' %}
+  <article
+    id="readerSurface"
+    style="background:#fffdf8; color:#222; border:1px solid var(--border-color); padding:34px; max-width:860px; margin:0 auto; font-family:Georgia, serif; font-size:17px; line-height:1.85; white-space:pre-wrap; max-height:78vh; overflow-y:auto;"
+  >{{ content }}</article>
+{% else %}
+  <article
+    id="readerSurface"
+    style="background:#fffdf8; color:#222; border:1px solid var(--border-color); padding:34px; max-width:860px; margin:0 auto; font-family:Georgia, serif; font-size:17px; line-height:1.85;"
+  >
+    {{ content | safe }}
+    <hr style="margin:28px 0; border:none; border-top:1px solid var(--border-color);" />
+    <p style="font-size:14px; color:#57534e;">
+      Note: For copyrighted commercial books, upload your licensed PDF/TXT via <a href="/upload" style="text-decoration:underline; font-weight:700;">Upload Book</a> to view all full chapters directly inside this reader.
+    </p>
+  </article>
+{% endif %}
+
+<script>
+  let currentFont = 17;
+  function changeFont(delta) {
+    const el = document.getElementById("readerSurface");
+    if (!el) return;
+    currentFont = Math.max(13, Math.min(26, currentFont + delta));
+    el.style.fontSize = currentFont + "px";
+  }
+  function setTheme(mode) {
+    const el = document.getElementById("readerSurface");
+    if (!el) return;
+    if (mode === "dark") {
+      el.style.background = "#18181b";
+      el.style.color = "#e4e4e7";
+    } else if (mode === "sepia") {
+      el.style.background = "#f4ecd8";
+      el.style.color = "#3b2f2f";
+    } else {
+      el.style.background = "#ffffff";
+      el.style.color = "#222222";
+    }
+  }
+</script>
+{% endblock %}

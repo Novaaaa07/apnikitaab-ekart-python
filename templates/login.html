@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-heading reveal visible" style="margin-bottom: 18px;">
+  <span class="small-label">7-Day Active Session &bull; Existing &amp; New Readers</span>
+  <h2>ApniKitaab Account Portal</h2>
+</div>
+
+<div class="auth-hub reveal visible">
+  <!-- Step 1: Click-to-Choose Auth Dashboard -->
+  <div id="authChooser" {% if active_mode != 'choose' %}style="display:none;"{% endif %}>
+    <h3 class="serif" style="font-size: 22px; margin-bottom: 6px;">How would you like to continue?</h3>
+    <p style="font-size: 13px; color: var(--body-text); margin-bottom: 20px;">
+      Choose an option below to sign in or register. Your session stays active for <strong>7 days</strong>.
+    </p>
+
+    <div class="auth-choices">
+      <button type="button" class="auth-choice-btn highlight" onclick="openAuthPanel('email_login')">
+        <span>
+          <span class="auth-choice-title">Existing Customer &mdash; Login with Email</span>
+          <span class="auth-choice-sub">Sign in using your registered email &amp; password</span>
+        </span>
+        <span>&rarr;</span>
+      </button>
+
+      <button type="button" class="auth-choice-btn" onclick="openAuthPanel('mobile_login')">
+        <span>
+          <span class="auth-choice-title">Existing Customer &mdash; Login with Mobile</span>
+          <span class="auth-choice-sub">Sign in using your registered 10-digit phone number</span>
+        </span>
+        <span>&rarr;</span>
+      </button>
+
+      <button type="button" class="auth-choice-btn" onclick="openAuthPanel('register')">
+        <span>
+          <span class="auth-choice-title">New Customer &mdash; Sign Up (Email or Mobile)</span>
+          <span class="auth-choice-sub">Create your permanent reader account once</span>
+        </span>
+        <span>&rarr;</span>
+      </button>
+
+      <button type="button" class="auth-choice-btn disabled-opt" disabled title="Google OAuth connects when deployed to a live domain">
+        <span>
+          <span class="auth-choice-title">Continue with Google</span>
+          <span class="auth-choice-sub">Available after live domain OAuth setup</span>
+        </span>
+        <span style="font-size: 11px; text-transform: uppercase;">Soon</span>
+      </button>
+    </div>
+
+    <div style="margin-top: 18px; padding: 10px 12px; font-size: 12px; background: var(--light-color); border: 1px solid var(--border-color); color: var(--body-text);">
+      <strong>Quick Test Account:</strong> Email <code>reader@apnikitaab.in</code> / Mobile <code>9876543210</code> / Password <code>reader123</code>
+    </div>
+  </div>
+
+  <!-- Panel A: Existing Customer - Login with Email -->
+  <div id="panel-email_login" class="auth-panel" {% if active_mode != 'email_login' %}style="display:none;"{% endif %}>
+    <button type="button" onclick="openAuthPanel('choose')" style="background:none; border:none; color:var(--accent-dark); font-weight:700; cursor:pointer; margin-bottom:14px;">
+      &larr; Back to Account Options
+    </button>
+    <h3 class="serif" style="font-size: 24px; margin-bottom: 14px;">Sign In with Email</h3>
+    <form action="/login" method="post">
+      <input type="hidden" name="login_method" value="email" />
+      <div class="form-group">
+        <label for="login-email">Registered Email</label>
+        <input id="login-email" type="email" name="email" required placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="login-email-pass">Password</label>
+        <input id="login-email-pass" type="password" name="password" required placeholder="Enter your password" />
+      </div>
+      <button type="submit" class="btn-booksaw btn-solid" style="width: 100%;">Sign In with Email</button>
+    </form>
+    <div style="margin-top: 14px; font-size: 13px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+      <a href="#" onclick="openAuthPanel('mobile_login'); return false;" style="color:var(--accent-dark); font-weight:600;">Use Mobile Instead</a>
+      <a href="#" onclick="openAuthPanel('register'); return false;" style="color:var(--dark-color); font-weight:600;">New Customer? Sign Up</a>
+    </div>
+  </div>
+
+  <!-- Panel B: Existing Customer - Login with Mobile -->
+  <div id="panel-mobile_login" class="auth-panel" {% if active_mode != 'mobile_login' %}style="display:none;"{% endif %}>
+    <button type="button" onclick="openAuthPanel('choose')" style="background:none; border:none; color:var(--accent-dark); font-weight:700; cursor:pointer; margin-bottom:14px;">
+      &larr; Back to Account Options
+    </button>
+    <h3 class="serif" style="font-size: 24px; margin-bottom: 14px;">Sign In with Mobile</h3>
+    <form action="/login" method="post">
+      <input type="hidden" name="login_method" value="mobile" />
+      <div class="form-group">
+        <label for="login-phone">Registered 10-Digit Mobile Number</label>
+        <input id="login-phone" type="tel" name="phone" pattern="\d{10}" required placeholder="e.g. 9876543210" />
+      </div>
+      <div class="form-group">
+        <label for="login-phone-pass">Password</label>
+        <input id="login-phone-pass" type="password" name="password" required placeholder="Enter your password" />
+      </div>
+      <button type="submit" class="btn-booksaw btn-solid" style="width: 100%;">Sign In with Mobile</button>
+    </form>
+    <div style="margin-top: 14px; font-size: 13px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+      <a href="#" onclick="openAuthPanel('email_login'); return false;" style="color:var(--accent-dark); font-weight:600;">Use Email Instead</a>
+      <a href="#" onclick="openAuthPanel('register'); return false;" style="color:var(--dark-color); font-weight:600;">New Customer? Sign Up</a>
+    </div>
+  </div>
+
+  <!-- Panel C: New Customer Sign Up (Email + Mobile) -->
+  <div id="panel-register" class="auth-panel" {% if active_mode != 'register' %}style="display:none;"{% endif %}>
+    <button type="button" onclick="openAuthPanel('choose')" style="background:none; border:none; color:var(--accent-dark); font-weight:700; cursor:pointer; margin-bottom:14px;">
+      &larr; Back to Account Options
+    </button>
+    <h3 class="serif" style="font-size: 24px; margin-bottom: 6px;">New Customer Sign Up</h3>
+    <p style="font-size: 12px; color: var(--body-text); margin-bottom: 14px;">
+      Enter your Email, 10-digit Mobile Number, or both so you can sign in either way later.
+    </p>
+    <form action="/register" method="post">
+      <div class="form-group">
+        <label for="reg-name">Full Name</label>
+        <input id="reg-name" type="text" name="name" required placeholder="Priyanshu Shukla" />
+      </div>
+      <div class="form-group">
+        <label for="reg-email">Email ID (Optional if Mobile filled)</label>
+        <input id="reg-email" type="email" name="email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="reg-phone">10-Digit Mobile Number (Optional if Email filled)</label>
+        <input id="reg-phone" type="tel" name="phone" pattern="\d{10}" placeholder="e.g. 9876543210" />
+      </div>
+      <div class="form-group">
+        <label for="reg-pass">Password (min 4 chars)</label>
+        <input id="reg-pass" type="password" name="password" minlength="4" required placeholder="Create password" />
+      </div>
+      <button type="submit" class="btn-booksaw btn-solid" style="width: 100%;">Create Account</button>
+    </form>
+    <div style="margin-top: 14px; font-size: 13px; text-align:center;">
+      Already registered?
+      <a href="#" onclick="openAuthPanel('email_login'); return false;" style="color:var(--accent-dark); font-weight:700;">Sign In Here</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openAuthPanel(mode) {
+    const chooser = document.getElementById("authChooser");
+    const panels = document.querySelectorAll(".auth-panel");
+    panels.forEach((p) => (p.style.display = "none"));
+
+    if (mode === "choose") {
+      chooser.style.display = "block";
+    } else {
+      chooser.style.display = "none";
+      const target = document.getElementById("panel-" + mode);
+      if (target) target.style.display = "block";
+    }
+  }
+</script>
+{% endblock %}

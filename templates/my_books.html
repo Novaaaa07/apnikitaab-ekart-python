@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-heading reveal visible">
+  <span class="small-label">Verified &amp; Unlocked Digital Editions</span>
+  <h2>My Purchased Library</h2>
+</div>
+
+{% if books %}
+  <div class="book-grid">
+    {% for book in books %}
+      <article class="book-card">
+        <div class="book-cover-box">
+          {% if book['cover_url'] %}
+            <img src="{{ book['cover_url'] }}" alt="{{ book['title'] }}" />
+          {% else %}
+            <div class="book-fallback-cover">
+              <span style="font-size:10px; text-transform:uppercase; opacity:.85;">{{ book['category'] }}</span>
+              <strong class="serif" style="font-size:15px;">{{ book['title'] }}</strong>
+              <span style="font-size:10px; opacity:.85;">{{ book['author'] }}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card-cat-tag">{{ book['category'] }} &bull; PAID</div>
+        <h3 class="card-title">{{ book['title'] }}</h3>
+        <div class="book-author">By {{ book['author'] }}</div>
+        <div style="font-size:11px; color:var(--body-text); margin-bottom:10px;">
+          UTR: {{ book['utr_number'] }} &bull;
+          <a href="/invoice/{{ book['invoice_no'] }}" style="text-decoration:underline;">View Invoice</a>
+        </div>
+
+        <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+          <a href="/read/{{ book['id'] }}" target="_blank" class="btn-booksaw btn-solid">Read Book</a>
+          <a href="/download/{{ book['id'] }}" class="btn-booksaw">Download</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div style="text-align: center; padding: 30px 0;">
+    <p style="margin-bottom: 16px; color: var(--body-text);">
+      You have not purchased any paid e-books yet (free open editions can be read directly from the catalog!).
+    </p>
+    <a href="/" class="btn-booksaw btn-solid">Explore Store</a>
+  </div>
+{% endif %}
+{% endblock %}

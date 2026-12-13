@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-heading reveal visible">
+  <span class="small-label">{{ paper['lang'] }} Newspaper &bull; {{ today_date }}</span>
+  <h2>{{ paper['name'] }}</h2>
+  <p class="book-author">{{ paper['tagline'] }}</p>
+</div>
+
+<div class="panel" style="max-width: 840px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid var(--dark-color); padding-bottom: 10px; margin-bottom: 18px; flex-wrap:wrap; gap:10px;">
+    <strong>LIVE HEADLINES</strong>
+    <a href="{{ paper['site_url'] }}" target="_blank" rel="noreferrer" style="font-size:13px; color:var(--accent-dark); font-weight:700; text-decoration:underline;">
+      Official Portal &rarr;
+    </a>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    {% for item in headlines %}
+      <article style="padding-bottom: 14px; border-bottom: 1px solid var(--border-color);">
+        <div class="card-cat-tag">{{ item['source'] }} {% if item['pub_date'] %}&bull; {{ item['pub_date'] }}{% endif %}</div>
+        <h3 class="serif" style="font-size: 20px; margin-bottom: 8px;">{{ item['title'] }}</h3>
+        {% if item['link'] and item['link'] != '#' %}
+          <a href="{{ item['link'] }}" target="_blank" rel="noreferrer" class="btn-booksaw" style="padding: 6px 14px;">Read Full Story &rarr;</a>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+
+  <div style="margin-top: 22px; text-align: center;">
+    <a href="/#newspapers" class="btn-booksaw btn-solid">&larr; Back to Newsstand</a>
+  </div>
+</div>
+{% endblock %}
